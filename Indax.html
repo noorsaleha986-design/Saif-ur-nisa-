@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Women Safety App - Safi-Ur-Nisa</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: #f5f5f5; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 400px; background: white; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); padding: 25px; min-height: 80vh; display: flex; flex-direction: column; justify-content: space-between; }
+        h2 { color: #800020; text-align: center; margin-bottom: 20px; font-weight: 600; }
+        .screen { display: none; }
+        .active { display: block; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; font-size: 14px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; transition: 0.3s; }
+        input:focus { border-color: #800020; outline: none; }
+        button { width: 100%; padding: 14px; background-color: #800020; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        button:hover { background-color: #5c0017; }
+        .sos-container { text-align: center; margin-top: 40px; }
+        .sos-btn { width: 200px; height: 200px; border-radius: 50%; background-color: red; color: white; font-size: 32px; font-weight: bold; border: 8px solid #ffcccc; box-shadow: 0 0 20px rgba(255,0,0,0.4); cursor: pointer; transition: 0.2s; margin: 0 auto; display: flex; justify-content: center; align-items: center; }
+        .sos-btn:active { transform: scale(0.95); box-shadow: 0 0 10px rgba(255,0,0,0.6); }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- SCREEN 1: LOGIN -->
+    <div id="loginScreen" class="screen active">
+        <h2>Safi-Ur-Nisa</h2>
+        <p class="subtitle">Women Safety & Empowerment Portal</p>
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="example@gmail.com">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="******">
+        </div>
+        <button onclick="handleLogin()">Login</button>
+    </div>
+
+    <!-- SCREEN 2: PROFILE PROFILE REGISTRATION -->
+    <div id="profileScreen" class="screen">
+        <h2>User Profile</h2>
+        <p class="subtitle">Please enter your emergency details</p>
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="userName" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+            <label>Guardian Name</label>
+            <input type="text" id="guardianName" placeholder="Father / Husband Name">
+        </div>
+        <div class="form-group">
+            <label>CNIC Number</label>
+            <input type="text" id="userCnic" placeholder="35601-xxxxxxx-x">
+        </div>
+        <div class="form-group">
+            <label>Emergency Mobile No.</label>
+            <input type="tel" id="emergencyPhone" placeholder="03001234567">
+        </div>
+        <button onclick="saveProfile()">Save Details</button>
+    </div>
+
+    <!-- SCREEN 3: SOS BUTTON -->
+    <div id="sosScreen" class="screen">
+        <h2>Emergency Panel</h2>
+        <p class="subtitle">Tap the button below in case of danger</p>
+        <div class="sos-container">
+            <button class="sos-btn" onclick="sendSOS()">SOS</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function handleLogin() {
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        if(email && pass) {
+            document.getElementById('loginScreen').classList.remove('active');
+            document.getElementById('profileScreen').classList.add('active');
+        } else {
+            alert("Please enter both Email and Password.");
+        }
+    }
+
+    function saveProfile() {
+        const name = document.getElementById('userName').value;
+        const guardian = document.getElementById('guardianName').value;
+        const cnic = document.getElementById('userCnic').value;
+        const phone = document.getElementById('emergencyPhone').value;
+
+        if(name && guardian && cnic && phone) {
+            localStorage.setItem('userName', name);
+            localStorage.setItem('emergencyPhone', phone);
+            
+            document.getElementById('profileScreen').classList.remove('active');
+            document.getElementById('sosScreen').classList.add('active');
+        } else {
+            alert("Please complete all fields before saving.");
+        }
+    }
+
+    function sendSOS() {
+        let savedPhone = localStorage.getItem('emergencyPhone') || "03001234567";
+        let savedName = localStorage.getItem('userName') || "User";
+
+        // Get Location (Works via GPS even without active mobile data)
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                let lat = position.coords.latitude;
+                let lon = position.coords.longitude;
+                let mapLink = `https://maps.google.com/?q=${lat},${lon}`;
+                
+                // Formulate SMS content
+                let smsText = `EMERGENCY ALERT! I am ${savedName}. I am in trouble, here is my live location: ${mapLink}`;
+                
+                // Open default SMS app
+                window.location.href = `sms:${savedPhone}?body=${encodeURIComponent(smsText)}`;
+            }, function(error) {
+                // If GPS is turned off or blocked
+                let smsText = `EMERGENCY ALERT! I am ${savedName}. I am in trouble, please help me immediately.`;
+                window.location.href = `sms:${savedPhone}?body=${encodeURIComponent(smsText)}`;
+            });
+        } else {
+            alert("Your device does not support location tracking.");
+        }
+    }
+</script>
+
+</body>
+</html>
